@@ -22,7 +22,7 @@ ONTAP utilise NVRAM comme zone de transit pour protéger les écritures entrante
 
 Le contenu de la NVRAM est également répliqué en permanence entre les paires haute disponibilité, ce qui contribue à protéger la cohérence des données, car en cas de défaillance d'un nœud, le contenu de la NVRAM sera préservé sur le nœud survivant et enregistré sur le disque.
 
-Dans les clusters ONTAP unifiés, les cartes NVRAM des paires haute disponibilité sont directement connectées entre elles. NetApp AFX déplace la réplication NVRAM vers le réseau du cluster dorsal. Par conséquent, les nœuds partenaires de la paire haute disponibilité ne sont plus soumis à une contrainte de distance aussi stricte pour les nœuds. À la place, les paires haute disponibilité peuvent être séparées jusqu'à la distance maximale autorisée par Ethernet.
+Dans les clusters ONTAP unifiés, les cartes NVRAM entre les paires HA sont directement connectées les unes aux autres. NetApp AFX déplace la réplication NVRAM vers le réseau back-end du cluster. Par conséquent, les nœuds partenaires HA n'ont pas d'exigence de distance aussi stricte entre les nœuds. À la place, les partenaires HA peuvent se trouver dans des racks ou des rangées différents, dans les limites des distances de câblage et de liaison optique prises en charge par les commutateurs back-end du cluster. Pour le câblage pris en charge, consultez link:https://docs.netapp.com/us-en/ontap-afx/install-setup/afx-cable-overview.html["Documentation de câblage AFX"^] et link:https://hwu.netapp.com["Hardware Universe"^].
 
 *NetApp Réplication NVRAM AFX*
 
@@ -55,7 +55,7 @@ Avec NetApp AFX, les basculements de nœuds adoptent des comportements différen
 
 * Comme les nœuds ne possèdent pas de disques et qu'il n'existe pas d'agrégats physiques, un basculement de nœud ne nécessite pas le transfert de ces ressources. Seules les interfaces réseau et la propriété des volumes sont transférées aux autres nœuds.
 * Les opérations d'écriture dans la NVRAM ont toujours lieu, mais via le réseau HA au lieu d'une connexion directe.
-* Une fois le basculement initial des volumes vers le nœud partenaire effectué, AFX redistribuera les volumes sur les autres nœuds restants du cluster. Ceci est rendu possible grâce aux déplacements de volumes sans copie.
+* Une fois le basculement initial des volumes vers le nœud partenaire effectué, AFX les redistribue sur les autres nœuds restants du cluster. Ceci est rendu possible par les déplacements de volumes sans copie.
 * Une fois le nœud récupéré, les volumes seront replacés sur le nœud d'origine.
 
 

@@ -79,7 +79,7 @@ NetApp AFX utilise toujours des commutateurs de cluster backend pour la communic
 
 * Prise en charge 400GbE
 * Nouveau VLAN HA
-* Pour plus d'informations, consultez le link:https://www.cisco.com/site/us/en/products/collateral/networking/switches/nexus-9000-series-switches/nexus-9300-gx2-series-fixed-switches-data-sheet.html["Fiche technique des commutateurs Cisco"^].
+* Pour plus d'informations, voir les link:https://www.cisco.com/site/us/en/products/collateral/networking/switches/nexus-9000-series-switches/nexus-9300-gx2-series-fixed-switches-data-sheet.html["Fiche technique du Cisco Nexus 9300-GX2"^] (9332D-GX2B et 9364D-GX2A) et les link:https://www.cisco.com/c/en/us/products/collateral/switches/nexus-9000-series-switches/nexus9800-series-switches-ds.html["Fiche technique Cisco N9800 Series"^] (9808).
 
 
 *NetApp AFX commutateurs de cluster*
@@ -121,13 +121,18 @@ Nombre de ports par commutateur :
 | Tient dans 64 ports (62 utilisables après ISL) | Cisco Nexus 9364D-GX2A (2U, 64 x 400GbE) 
 
 
-| Plus de 64 ports | Cisco Nexus 9808, ou tel que spécifié dans link:https://hwu.netapp.com["Hardware Universe"^] 
+| Plus de 64 ports | Cisco Nexus 9808 (ONTAP 9.19.1P5 et versions ultérieures), ou comme spécifié dans link:https://hwu.netapp.com["Hardware Universe"^] 
 |===
+
+NOTE: Le Cisco Nexus 9808 est pris en charge dans ONTAP 9.19.1P5 et les versions ultérieures. Les versions antérieures de ONTAP 9.19.1 prennent en charge uniquement les Cisco Nexus 9332D-GX2B et 9364D-GX2A.
+
 
 
 ==== clusters de 32 nœuds
 
 Un cluster de 32 nœuds (le maximum actuel de nœuds ; voir link:afx-limits.html["Maximums et limites"]) consomme 32 × 400GbE ports par commutateur sur AFX 1K et 96 × 400GbE ports par commutateur sur AFX 2K (32 × 3), avant les étagères.
+
+Les clusters à 32 nœuds nécessitent un ratio nœuds/baies de 4:1 maximum avec des disques TLC (au moins 8 baies) ou de 2:1 avec des disques QLC (au moins 16 baies). Le nombre de baies dans les tableaux suivants suppose des disques TLC. Un cluster AFX 1K à 32 nœuds avec des disques QLC nécessite au moins 64 ports de commutateur (32 ports de nœud plus 32 ports de baie), ce qui dépasse les 62 ports utilisables du Cisco Nexus 9364D-GX2A.
 
 |===
 | Commutateur | AFX 1K (32 nœuds) | AFX 2K (32 nœuds) 
@@ -168,9 +173,9 @@ Pour connaître les derniers modèles de commutateurs pris en charge et les limi
 
 NetApp AFX ne prend actuellement en charge que les SSD NVMe connectés dans les tailles suivantes :
 
-* 15,3 To
-* 30,1 To
-* 60,6 To
+* 15,3 To (TLC)
+* 30,6 To (QLC)
+* 61,4 To (QLC)
 
 
 
@@ -178,7 +183,7 @@ NetApp AFX ne prend actuellement en charge que les SSD NVMe connectés dans les 
 [[tlc-vs-qlc]]
 === TLC vs QLC
 
-NetApp AFX peut exploiter les types de flash TLC et QLC. Les disques de 15,3 To sont des modèles TLC, tandis que les disques de plus de 30,1 To seront de type QLC. Quel que soit le type de support, les normes de performance de la certification NVIDIA SuperPod peuvent être respectées.
+NetApp AFX peut exploiter les types de mémoire flash TLC et QLC. Les disques de 15,3 To sont des modèles TLC, tandis que les disques de 30,6 To et 61,4 To sont des modèles QLC. Il est impossible de combiner des disques TLC et QLC dans un cluster AFX, et les capacités des disques ne peuvent pas être mélangées dans la zone de disponibilité du stockage. Les configurations TLC et QLC peuvent toutes deux répondre aux exigences de performance du stockage de NVIDIA DGX SuperPOD. Lors des tests de NetApp, les configurations AFX 1K avec un ou deux tiroirs TLC, ou deux tiroirs QLC, ont dépassé les exigences d'une unité évolutive DGX SuperPOD. Pour les configurations validées, consultez link:https://www.netapp.com/pdf.html?item=%2Fmedia%2F159595-nva-1184-superpod-gb300-afx-design-guide.pdf["NVA-1184 : systèmes de stockage AFX NetApp avec NVIDIA DGX SuperPOD et systèmes NVIDIA DGX GB300"^] et link:https://www.netapp.com/pdf.html?item=%2Fmedia%2F159592-nva-1185-superpod-b300-afx-design-guide.pdf["NVA-1185 : NetApp systèmes de stockage AFX avec NVIDIA DGX SuperPOD et systèmes NVIDIA DGX B300"^].
 
 Tous les disques utilisés avec NetApp AFX sont des disques hautes performances, et les technologies QLC et TLC offrent des performances quasi identiques en lecture. Les performances en écriture des disques QLC sont légèrement inférieures à celles des disques TLC, et l’usure peut être légèrement plus importante lors de charges de travail intensives en écriture.
 

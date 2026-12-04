@@ -54,6 +54,8 @@ La fonctionnalité de déplacement de volume sans copie de NetApp AFX signifie q
 
 Dans NetApp AFX exécutant ONTAP 9.18.1 et versions ultérieures, l'utilisation des nœuds, des paires haute disponibilité et des volumes est surveillée en permanence, tandis que les données de performance sont collectées et analysées. Si l'utilisation d'un nœud sort des seuils définis, alors ONTAP sélectionnera automatiquement un volume à déplacer vers un nœud moins sollicité afin de maintenir des performances équilibrées au sein du cluster.
 
+À partir de ONTAP 9.20.1, les clusters ONTAP AFF unifiés peuvent également rééquilibrer automatiquement les volumes FlexVol en fonction de l’espace et des performances (rééquilibrage intra-cluster). Comme ces déplacements copient des données entre les agrégats, ils prennent plus de temps et nécessitent de l’espace libre sur la destination. AFX n’utilise pas cette fonctionnalité : ses déplacements de volumes ne copient pas les données, et la Storage Availability Zone partage déjà la capacité entre tous les nœuds, de sorte qu’AFX équilibre les volumes en fonction des seules performances.
+
 *Mouvements de volume liés aux performances dans NetApp AFX – une utilisation élevée déclenche un déplacement de volume*
 
 image:image28.png["Image"]

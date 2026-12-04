@@ -18,33 +18,33 @@ NetApp AFX utilise des groupes RAID-TEC plus importants avec moins de disques de
 [[larger-raid-groups-fewer-parity-drives]]
 == Groupes RAID plus importants, moins de disques de parité
 
-ONTAP offre un équilibre optimal entre protection des données et performances des disques grâce aux groupes RAID, et plus particulièrement RAID-TEC qui assure une triple protection par parité en cas de panne de disque. RAID-TEC peut supporter jusqu'à trois pannes simultanées de disques au sein d'un même groupe RAID. Dans ONTAP unifié, les groupes RAID sont limités à 28 disques, dont 3 disques sont dédiés à la parité et 1 disque est réservé comme disque de secours. Ainsi, 24 des 28 disques sont utilisés pour les opérations de données/stripes RAID.
+ONTAP offre une combinaison de protection des données et de performances pour les disques via les groupes RAID, plus précisément RAID-TEC, qui assure une triple protection par parité en cas de pannes disque. RAID-TEC peut supporter jusqu'à trois pannes disque simultanées dans un groupe RAID. Dans ONTAP unifié, chaque nœud crée ses propres groupes RAID à partir des disques qu'il possède, avec 3 disques de parité par groupe RAID-TEC, et conserve également au moins un disque de secours en dehors de ses groupes RAID. Chaque nœud qui possède des disques en consacre donc à la fois à la parité et aux disques de secours.
 
 *Groupes RAID unifiés ONTAP*
 
 image:image14.png["Image"]
 
-NetApp AFX exploite toujours RAID-TEC, mais augmente la taille des groupes RAID à 96 disques tout en ne nécessitant que 3 disques de parité et 1 disque de secours. Les groupes RAID plus importants offrent de meilleures performances globales, tandis que l'exposition à la panne disque est minimisée grâce à une combinaison de faibles taux de défaillance des SSD, d'opérations mieux réparties sur un plus grand nombre de disques, ainsi que d'améliorations apportées à la reconstruction des disques de données à partir de la parité dans NetApp AFX.
+NetApp AFX exploite toujours RAID-TEC, mais augmente la taille des groupes RAID à 96 disques, avec 3 disques de parité par groupe RAID et un seul disque de secours partagé par l'ensemble de la zone de disponibilité du stockage. Des groupes RAID plus importants offrent de meilleures performances globales, tandis que l'exposition aux pannes de disques est minimisée grâce à une combinaison de faibles taux de défaillance des SSD, d'une répartition plus homogène des opérations sur un plus grand nombre de disques, ainsi que d'améliorations apportées à la reconstruction des disques de données à partir de la parité dans NetApp AFX.
 
 *NetApp Groupe RAID de zone de disponibilité de stockage AFX*
 
 image:image15.png["Image"]
 
-Le tableau suivant donne une estimation de la capacité brute utilisable pour 84 disques dans Unified ONTAP et NetApp AFX avec des tailles de disque variables.
+Le tableau suivant donne une estimation de la capacité brute utilisable pour 96 disques (quatre baies entièrement remplies) dans un cluster ONTAP unifié à 4 nœuds, avec une baie, un groupe RAID-TEC et un disque de secours par nœud, ainsi que dans un cluster NetApp AFX.
 
-*Comparaison approximative de la capacité brute, 84 disques – Unified ONTAP et NetApp AFX*
+*Comparaison approximative de la capacité brute, 96 disques – Unified ONTAP et NetApp AFX*
 
 |===
 | Taille du disque | Capacité brute approximative (unifiée) | Capacité brute approximative (AFX) 
 
 
-| 15,3 To | ~1101,6 To | ~1224 To (+122,4 To) 
+| 15,3 To | ~1224TB | ~1407,6 To (+183,6 To) 
 
 
-| 30,6 To | ~2203,2 To | ~2448 To (+244,7 To) 
+| 30,6 To | ~2448 To | ~2815,2 To (+367,2 To) 
 
 
-| 60,1 To | ~4327,2 To | ~4808 To (+480,8 To) 
+| 61,4 To | ~4912TB | ~5648,8TB (+736,8TB) 
 |===
 De plus, la gestion des groupes RAID est automatisée par ONTAP, où les disques nouvellement ajoutés sont intégrés aux groupes RAID existants ou nouveaux sans intervention de l’administrateur. ONTAP gère également les déplacements de volumes entre les nœuds sans nécessiter de copie de données.
 

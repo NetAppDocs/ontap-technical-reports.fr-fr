@@ -44,7 +44,8 @@ Pour connaître les limites les plus récentes, voir link:http://hwu.netapp.com/
 
  a| 
 * 8 (9.17.1)
-* 32 (9.19.1GA)
+* 32 (9.19.1GA, fonctionnalités limitées ; passez à la version 9.19.1P5 ou ultérieure pour bénéficier de fonctionnalités plus étendues ; voir link:afx-architecture-cluster-scale.html["Échelle du cluster"])
+* 32 (9.19.1P5, la plupart des fonctionnalités; voir link:afx-architecture-cluster-scale.html#32-node-feature-exceptions["Exceptions liées aux fonctionnalités à 32 nœuds"])
 
 
 
@@ -56,7 +57,7 @@ Pour connaître les limites les plus récentes, voir link:http://hwu.netapp.com/
 * 2 Po (9.17.1)
 * 3PB (9.18.1RC1)
 * 16PB (version 9.18.1GA)
-* 20PB (9.19.1RC0)
+* 20PB (9.19.1RC0, une version préliminaire limitée pour les clusters AFX 1K à 32 nœuds)
 * 32PB (9.19.1GA)
 
 
@@ -127,6 +128,7 @@ Pour connaître les limites les plus récentes, voir link:http://hwu.netapp.com/
  a| 
 * ~4 millions (FlexVol)
 * ~2 millions (FlexGroup)
+* ~25 millions (9.20.1 et versions ultérieures, avec maxdirsize défini sur 4 Go)**
 
 
 
@@ -196,23 +198,52 @@ Pour connaître les limites les plus récentes, voir link:http://hwu.netapp.com/
 
 | Nombre maximal de FlexCache par origine  a| 
 * 100
+* 200 (9.20.1 et versions ultérieures)
 
  a| 
 * 100
+* 200 (9.20.1 et versions ultérieures)
+
+
+
+
+| Nombre maximal de volumes FlexCache® en écriture différée par origine  a| 
+* 10
+* 50 (9.20.1 et versions ultérieures)
+
+ a| 
+* 10
+* 50 (9.20.1 et versions ultérieures)
 
 
 
 
 | Nombre maximal de FlexCache (nœud)  a| 
 * 400
+* 2,500 (9.20.1 et versions ultérieures)
 
  a| 
 * 400
 
 
+
+
+| SnapMirror Synchronous et volumes SnapMirror active sync  a| 
+* 400 par paire haute disponibilité
+* 600 par paire haute disponibilité (9.20.1 et versions ultérieures)
+
+ a| 
+* 400 par cluster
+* 600 par cluster (9.20.1 et versions ultérieures ; SnapMirror active sync pour NAS sur les clusters à 4 nœuds uniquement)
+
+
 |===
 [role="small"]
 _*La taille maximale de FlexGroup sera limitée à 32 Po de taille physique._
+
+_**La prise en charge des répertoires volumineux est désactivée par défaut. L’activation du transfert de l’index de répertoire public est requise, ainsi que l’augmentation de la taille maximale des répertoires du volume, de 320 Mo par défaut à 4 Go. SnapMirror Synchronous, SVM migrate et la réplication logique de répertoires ne sont pas pris en charge sur les volumes pour lesquels cette fonctionnalité est activée._
+
+ONTAP 9.20.1 ne modifie pas le nombre maximal de nœuds AFX NetApp, la capacité totale, le nombre de tiroirs ou le nombre maximal de disques.
 
 [cols="1,1"]
 |===

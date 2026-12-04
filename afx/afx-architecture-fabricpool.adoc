@@ -1,0 +1,99 @@
+---
+sidebar: sidebar 
+permalink: afx/afx-architecture-fabricpool.html 
+keywords: netapp afx, fabricpool, tiering, capacity tier, object store, storagegrid, ontap s3 
+summary: Découvrez comment la hiérarchisation FabricPool fonctionne sur NetApp AFX, quelles versions la prennent en charge, ainsi que les exigences et les limitations qui diffèrent de celles d’ONTAP unifié. 
+---
+= Hiérarchisation FabricPool
+:allow-uri-read: 
+:icons: font
+:imagesdir: ../media/afx/
+
+
+[role="lead"]
+À partir de ONTAP 9.19.1P3, NetApp AFX prend en charge FabricPool pour hiérarchiser les données inactives (froides) de la zone de disponibilité du stockage vers un niveau de capacité de stockage objet à moindre coût. FabricPool était disponible en tant qu'aperçu technologique dans ONTAP 9.19.1GA.
+
+
+
+[[release-support]]
+[[fabricpool-release-support]]
+== Prise en charge des versions
+
+FabricPool sur AFX a été livré par étapes :
+
+* *ONTAP 9.19.1GA* : Technology Preview uniquement. Cette fonctionnalité nécessitait une activation explicite et n'était pas prise en charge pour une utilisation en production.
+* *ONTAP 9.19.1P3 et versions ultérieures* : prise en charge en production de FabricPool sur AFX.
+* *ONTAP 9.20.1* : FabricPool est disponible par défaut sur AFX, sans étape d’activation distincte, et inclut des améliorations en matière d’évolutivité, de performances et de stabilité. FabricPool nécessite toujours un cluster nouvellement installé avec ONTAP 9.19.1 ou version ultérieure. Aucune donnée n’est hiérarchisée tant que vous n’avez pas configuré un stockage objet et défini une stratégie de hiérarchisation sur chaque volume ; la stratégie de hiérarchisation par défaut est `none`.
+
+
+
+
+[[how-fabricpool-differs-on-afx]]
+== En quoi FabricPool diffère sur AFX
+
+FabricPool sur AFX conserve le même comportement de base que ONTAP unifié : la hiérarchisation est automatique, pilotée par des politiques et transparente pour les clients, et les gains d'efficacité du stockage sont préservés lorsque les données se déplacent entre les niveaux. Cependant, comme AFX n'a pas d'agrégats physiques et que les volumes se déplacent entre les nœuds sans copie de données, plusieurs aspects de FabricPool fonctionnent différemment.
+
+|===
+| Zone | ONTAP unifié | NetApp AFX 
+
+
+| Portée du magasin d'objets | Configuré et rattaché par agrégat | Configuration unique pour l'ensemble du cluster ; une configuration de stockage d'objets par cluster 
+
+
+| Attacher le flux de travail | `storage aggregate object-store attach` par agrégat | `cluster object-store config create` crée la configuration et attache l’ensemble du cluster en une seule étape 
+
+
+| Politique de hiérarchisation par défaut après rattachement | Communément `snapshot-only` | `none`; vous devez définir une stratégie de hiérarchisation sur chaque volume pour hiérarchiser les données 
+
+
+| Niveaux de capacité pris en charge | StorageGRID, ONTAP S3 et fournisseurs de cloud public | StorageGRID et ONTAP S3 uniquement 
+
+
+| Suivi de la température | Par bloc d’agrégat, avec une analyse de refroidissement distincte | Par bloc de volume, avec refroidissement intégré à l’analyse de hiérarchisation 
+
+
+| Mouvements de volume | Les données froides appartiennent à l’agrégat de destination après un déplacement | Les déplacements de volume sans copie laissent les objets hiérarchisés en place dans le niveau de capacité 
+|===
+Pour activer la hiérarchisation sur un volume après la configuration du stockage d'objets, définissez une stratégie de hiérarchisation :
+
+[listing]
+----
+AFX::> volume modify -vserver <svm> -volume <volume> -tiering-policy <auto|snapshot-only|all>
+----
+La capacité hiérarchisée est indiquée avec la capacité de la zone de disponibilité du stockage dans `cluster space show`.
+
+
+
+[[requirements]]
+[[fabricpool-requirements]]
+== Exigences
+
+* FabricPool sur AFX ne peut être configuré que sur des clusters nouvellement installés avec ONTAP 9.19.1 ou une version ultérieure. Les clusters mis à niveau depuis ONTAP 9.18.1 ou une version antérieure utilisent un ancien format de bloc sur disque et ne peuvent pas activer FabricPool. Il n'existe aucune procédure de mise à niveau du format sur disque.
+* Tous les nœuds du cluster doivent exécuter une version compatible avec FabricPool. FabricPool ne peut pas être créé sur un cluster avec des versions logicielles mixtes, et les nœuds exécutant des versions antérieures ne peuvent pas rejoindre un cluster avec FabricPool activé.
+* Le niveau de capacité doit être NetApp StorageGRID ou ONTAP S3.
+
+
+
+
+[[limitations-and-considerations]]
+[[fabricpool-limitations]]
+== Limitations et considérations
+
+* *Configuration unidirectionnelle* : Une fois la configuration du magasin d’objets créée, elle ne peut pas être supprimée, et le cluster ne peut pas être détaché du magasin d’objets. Ce comportement de détachement est identique à celui de unified ONTAP.
+* *Rétablissement* : Vous ne pouvez pas rétablir un cluster avec FabricPool configuré vers une version qui ne prend pas en charge FabricPool sur AFX.
+* *Stockage d'objets unique* : Une seule configuration de stockage d'objets par cluster est prise en charge. FabricPool Mirror et MetroCluster ne sont pas pris en charge.
+* *Cloud public* : La hiérarchisation vers des stockages objets de cloud public (AWS, Azure, Google Cloud) n’est pas prise en charge.
+* *Déplacements de volumes* : Les déplacements de volumes optimisés (par copie) vers le niveau de capacité ne sont pas pris en charge. Les déplacements de volumes standard sans copie sont pris en charge.
+* *Fonctionnalités FabricPool non prises en charge* : le balisage d’objet, les flux de travail de reporting des données cloud (reporting des données inactives) et l’équilibrage de l’espace du niveau de capacité ne sont pas pris en charge.
+* *Échelle du niveau de capacité* : l’espace du niveau de capacité évolue avec le nombre de nœuds du cluster. Les clusters plus petits ont une taille maximale de niveau de capacité inférieure à celle des clusters plus grands.
+* *Automatisation* : Les scripts écrits pour les commandes de niveau agrégat `storage aggregate object-store` dans unified ONTAP doivent être mis à jour pour utiliser les commandes de stockage objet au niveau du cluster sur AFX.
+
+
+Pour plus d'informations sur les concepts de FabricPool et les politiques de hiérarchisation, consultez link:https://docs.netapp.com/us-en/ontap/concepts/fabricpool-concept.html["FabricPool dans ONTAP"^].
+
+[cols="1,1"]
+|===
+
+
+| link:afx-architecture-feature-support.html["Précédent : Modifications apportées à la prise en charge des fonctionnalités ONTAP"] | link:afx-architecture-flexgroup.html["Prochaine étape : améliorations de la gestion FlexGroup"] 
+|===

@@ -53,11 +53,24 @@ Les clusters ONTAP unifiés prennent en charge jusqu'à 24 nœuds et chaque nœu
 
 image:image30.png["Image"]
 
-NetApp AFX prend en charge une plus grande échelle pour les clusters. À partir de la version 9.19.1, les clusters AFX peuvent atteindre 32 nœuds dans un seul cluster. Et parce que tous les nœuds peuvent voir et accéder à tous les disques, ils peuvent tous partager les performances et la capacité (jusqu'à 32 Po avec ONTAP 9.19.1) de ces disques, de sorte qu'il n'y ait jamais de ressource inutilisée. Les déplacements de volumes ne nécessitent pas de copies, donc ONTAP peut déplacer automatiquement les volumes vers les nouveaux nœuds afin d'assurer une utilisation homogène des nœuds, tandis que la capacité est répartie uniformément via la Storage Availability Zone.
+NetApp AFX prend en charge une plus grande évolutivité pour les clusters. À partir de la version 9.19.1, les clusters AFX peuvent atteindre 32 nœuds dans un seul cluster. Dans ONTAP 9.19.1GA, les clusters à 32 nœuds prennent en charge un ensemble limité de fonctionnalités. À partir d'ONTAP 9.19.1P5, les clusters à 32 nœuds prennent en charge la plupart des fonctionnalités d'ONTAP 9.19.1 (voir <<32-node-feature-exceptions>>). Et comme tous les nœuds peuvent voir et accéder à tous les disques, ils peuvent tous partager les performances et la capacité (jusqu'à 32 Po à partir d'ONTAP 9.19.1) de ces disques, de sorte qu'aucune ressource ne reste inutilisée. Les déplacements de volumes ne nécessitent pas de copies. ONTAP peut donc déplacer automatiquement les volumes vers les nœuds nouvellement ajoutés pour garantir une utilisation uniformément répartie des nœuds, tandis que la capacité est répartie uniformément via la Storage Availability Zone.
 
 *NetApp AFX – prise en compte de l'échelle*
 
 image:image31.png["Image"]
+
+[[32-node-feature-exceptions]] === Exceptions de fonctionnalité pour 32 nœuds
+
+Les exceptions suivantes s'appliquent aux clusters AFX de plus de 8 nœuds, jusqu'à 32 nœuds, exécutant ONTAP 9.19.1P5 :
+
+* SnapMirror Synchronous est pris en charge sur des clusters allant jusqu'à 24 nœuds.
+* La mobilité des données SVM (SVM migrate) n’est pas prise en charge.
+* Les groupes de cohérence, SnapLock, SnapMirror Cloud et Data Infrastructure Insights ne sont pas qualifiés à 32 nœuds dans ONTAP 9.19.1P5.
+
+
+SnapMirror active sync n'est prise en charge que sur les clusters AFX à 4 nœuds, quelle que soit la version ; voir link:afx-architecture-feature-support.html["Modifications apportées à la prise en charge des fonctionnalités ONTAP"].
+
+Les clusters AFX 1K à 32 nœuds installés avec ONTAP 9.19.1RC0 doivent être mis à niveau vers 9.19.1GA avant d’être mis à niveau vers 9.19.1P5. La mise à niveau des clusters à 32 nœuds vers les versions ONTAP 9.20.1RC n’est pas prise en charge ; attendez la publication d’une version 9.20.1 approuvée.
 
 Pour plus d'informations sur la taille maximale des clusters, consultez la link:afx-limits.html["Limites"] page.
 

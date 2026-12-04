@@ -44,7 +44,7 @@ Voici quelques différences réseau clés :
 [[security]]
 == Sécurité
 
-NetApp AFX utilise ONTAP, ce qui signifie qu'il bénéficie du même niveau de sécurité qu'ONTAP. Tous les modules de chiffrement sont identiques, ce qui signifie que les certifications de sécurité seront également identiques une fois les processus de certification terminés. NetApp AFX prend également en charge les mêmes algorithmes de chiffrement de sécurité qu'ONTAP unifié.
+NetApp AFX exécute ONTAP, ce qui signifie qu'il utilise la même sécurité qu'ONTAP. NetApp AFX utilise les mêmes modules cryptographiques qu'ONTAP unifié. Comme la validation FIPS 140 s'applique au module cryptographique plutôt qu'au produit, contactez votre équipe de compte NetApp pour connaître le statut de certification actuel de NetApp AFX. NetApp AFX utilise également la même prise en charge des suites de chiffrement de sécurité qu'ONTAP unifié.
 
 De plus, NetApp AFX prend en charge de nombreuses fonctionnalités de sécurité fournies par unified ONTAP, notamment (mais sans s'y limiter) :
 
@@ -70,7 +70,13 @@ Pour plus d'informations sur les certifications obtenues par unified ONTAP (ains
 
 NetApp AFX exploite les mêmes technologies de snapshot et de réplication que unified ONTAP, sans modification majeure de la façon dont ces fonctionnalités fonctionnent. En effet, AFX peut répliquer vers et depuis les systèmes unified ONTAP de la même link:https://docs.netapp.com/us-en/ontap/data-protection/compatible-ontap-versions-snapmirror-concept.html["règles et configurations"^] manière que celle que vous connaissez.
 
-La seule exception dans AFX pour la réplication concerne les volumes FlexGroup répliqués vers un système ONTAP unifié. Dans ce cas, le système ONTAP unifié de destination doit exécuter ONTAP 9.16.1 ou une version ultérieure pour fournir la prise en charge de l’Advanced Capacity Balancing.
+AFX présente quelques points à prendre en compte en matière de réplication :
+
+* FlexGroup volumes qui se répliquent vers un système ONTAP unifié nécessitent que la destination exécute ONTAP 9.16.1 ou une version ultérieure pour la prise en charge d’Advanced Capacity Balancing.
+* SnapMirror active sync prend uniquement en charge les volumes FlexVol sur les clusters AFX à 4 nœuds.
+* SnapMirror Synchronous est pris en charge sur les clusters AFX comptant jusqu'à 24 nœuds et n'est pas pris en charge sur les volumes pour lesquels la prise en charge des répertoires volumineux est activée.
+* Pour connaître les autres limites applicables aux clusters plus grands, voir link:afx-architecture-cluster-scale.html#32-node-feature-exceptions["Exceptions liées aux fonctionnalités à 32 nœuds"].
+
 
 
 
